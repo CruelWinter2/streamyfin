@@ -1247,6 +1247,8 @@
   },
   "accessibility": {
     "refresh": "Refresh",
+    "decrease": "Decrease",
+    "increase": "Increase",
     "play_button": "Play button",
     "play_hint": "Tap to play the media",
     "cast_button": "Cast button",

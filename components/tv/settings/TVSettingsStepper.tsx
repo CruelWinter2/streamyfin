@@ -55,6 +55,12 @@ export const TVSettingsStepper: React.FC<TVSettingsStepperProps> = ({
     >
       <Pressable
         style={{ flex: 1 }}
+        accessible
+        accessibilityLabel={
+          disabledByAdmin
+            ? `${label}, ${displayValue}, ${t("home.settings.disabled_by_admin")}`
+            : `${label}, ${displayValue}`
+        }
         onFocus={labelAnim.handleFocus}
         onBlur={labelAnim.handleBlur}
         disabled={isDisabled}
@@ -79,6 +85,9 @@ export const TVSettingsStepper: React.FC<TVSettingsStepperProps> = ({
       </Pressable>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <Pressable
+          accessible
+          accessibilityRole='button'
+          accessibilityLabel={`${t("accessibility.decrease")}, ${label}`}
           onPress={onDecrease}
           onFocus={minusAnim.handleFocus}
           onBlur={minusAnim.handleBlur}
@@ -117,6 +126,9 @@ export const TVSettingsStepper: React.FC<TVSettingsStepperProps> = ({
           {displayValue}
         </Text>
         <Pressable
+          accessible
+          accessibilityRole='button'
+          accessibilityLabel={`${t("accessibility.increase")}, ${label}`}
           onPress={onIncrease}
           onFocus={plusAnim.handleFocus}
           onBlur={plusAnim.handleBlur}

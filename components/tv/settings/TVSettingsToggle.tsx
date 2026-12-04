@@ -34,6 +34,14 @@ export const TVSettingsToggle: React.FC<TVSettingsToggleProps> = ({
 
   return (
     <Pressable
+      accessible
+      accessibilityRole='switch'
+      accessibilityLabel={
+        disabledByAdmin
+          ? `${label}, ${t("home.settings.disabled_by_admin")}`
+          : label
+      }
+      accessibilityState={{ checked: value, disabled: !!isDisabled }}
       onPress={() => onToggle(!value)}
       onFocus={handleFocus}
       onBlur={handleBlur}
