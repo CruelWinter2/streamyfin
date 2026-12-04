@@ -24,6 +24,8 @@ export interface TVButtonProps {
   nextFocusUp?: number;
   /** Spoken name for VoiceOver. Needed when the button holds only an icon. */
   accessibilityLabel?: string;
+  /** Extra spoken detail after the label, mirroring the phone where it has one. */
+  accessibilityHint?: string;
 }
 
 const getButtonStyles = (
@@ -90,6 +92,7 @@ export const TVButton: React.FC<TVButtonProps> = ({
   nextFocusDown,
   nextFocusUp,
   accessibilityLabel,
+  accessibilityHint,
 }) => {
   const { focused, handleFocus, handleBlur, animatedStyle } =
     useTVFocusAnimation({ scaleAmount });
@@ -102,6 +105,7 @@ export const TVButton: React.FC<TVButtonProps> = ({
       accessible
       accessibilityRole='button'
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={accessibilityHint}
       onPress={onPress}
       onFocus={handleFocus}
       onBlur={handleBlur}
