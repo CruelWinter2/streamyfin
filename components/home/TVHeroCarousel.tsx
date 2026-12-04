@@ -1,5 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client/models";
+import { useTranslation } from "react-i18next";
+import { episodeSubtitle as formatEpisodeSubtitle } from "@/utils/episodeLabel";
 import { LinearGradient } from "expo-linear-gradient";
 import { useAtomValue } from "jotai";
 import React, {
@@ -54,6 +56,7 @@ interface HeroCardProps {
 const HeroCard: React.FC<HeroCardProps> = React.memo(
   ({ item, isFirst, sizes, onFocus, onPress, onLongPress }) => {
     const api = useAtomValue(apiAtom);
+    const { t } = useTranslation();
     const [focused, setFocused] = useState(false);
     const scale = useRef(new Animated.Value(1)).current;
 
@@ -97,9 +100,9 @@ const HeroCard: React.FC<HeroCardProps> = React.memo(
     }, [onLongPress, item]);
 
     const accessibilityLabel =
-      item.Type === "Episode"
-        ? [item.SeriesName, item.Name].filter(Boolean).join(", ") || undefined
-        : (item.Name ?? undefined);
+      (item.Type === "Episode"
+        ? [formatEpisodeSubtitle(t, item), item.Name].filter(Boolean).join(", ")
+        : (item.Name ?? "")) || undefined;
 
     return (
       <Pressable

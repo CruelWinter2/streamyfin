@@ -3,6 +3,7 @@ import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client/models";
 import { useAtomValue } from "jotai";
 import React, { useCallback, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { episodeSubtitle } from "@/utils/episodeLabel";
 import {
   Animated,
   Easing,
@@ -36,8 +37,6 @@ export interface TVPosterCardProps {
   showWatchedIndicator?: boolean;
   /** Show the show name - default: false */
   displayShowName?: boolean;
-  /** Section name prepended to the VoiceOver label, e.g. the row's title. */
-  labelPrefix?: string;
 
   // Focus props
   hasTVPreferredFocus?: boolean;
@@ -105,7 +104,6 @@ const TVPosterCardComponent: React.FC<TVPosterCardProps> = ({
   showProgress = true,
   showWatchedIndicator = true,
   displayShowName = false,
-  labelPrefix,
   hasTVPreferredFocus = false,
   disabled = false,
   focusableWhenDisabled = false,
@@ -542,14 +540,12 @@ const TVPosterCardComponent: React.FC<TVPosterCardProps> = ({
     );
   };
 
-  // Spoken name for VoiceOver: the row name (when given) plus the title, and
-  // for episodes the show it belongs to. Built from item data, no translation.
-  const baseA11yLabel =
-    item.Type === "Episode"
-      ? [item.SeriesName, item.Name].filter(Boolean).join(", ")
-      : (item.Name ?? "");
+  // Spoken name for VoiceOver: the same title and episode details the main app
+  // announces, via the shared episodeSubtitle formatter.
   const accessibilityLabel =
-    [labelPrefix, baseA11yLabel].filter(Boolean).join(", ") || undefined;
+    (item.Type === "Episode"
+      ? [episodeSubtitle(t, item), item.Name].filter(Boolean).join(", ")
+      : (item.Name ?? "")) || undefined;
 
   return (
     <View
