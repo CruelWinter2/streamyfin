@@ -539,6 +539,13 @@ const TVPosterCardComponent: React.FC<TVPosterCardProps> = ({
     );
   };
 
+  // Spoken name for VoiceOver: the title plus, for episodes, the show it
+  // belongs to. Built from item data so it needs no translation.
+  const accessibilityLabel =
+    item.Type === "Episode"
+      ? [item.SeriesName, item.Name].filter(Boolean).join(", ") || undefined
+      : (item.Name ?? undefined);
+
   return (
     <View
       style={[
@@ -555,6 +562,9 @@ const TVPosterCardComponent: React.FC<TVPosterCardProps> = ({
     >
       <Pressable
         ref={refSetter}
+        accessible
+        accessibilityRole='button'
+        accessibilityLabel={accessibilityLabel}
         onPress={handlePress}
         onLongPress={onLongPress ? handleLongPress : undefined}
         onFocus={handleFocus}
