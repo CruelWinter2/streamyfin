@@ -1,10 +1,8 @@
 name: tvOS TestFlight
 
-# Builds the Apple TV app on a GitHub-hosted macOS runner, signs it with your
-# own Apple Distribution cert, and uploads it to your own TestFlight using the
-# App Store Connect API key. No Expo/EAS, no local Mac.
-#
-# Trigger it by hand from the Actions tab, or by pushing the work branch.
+# Builds the Apple TV app on a GitHub-hosted macOS runner, signs it with the
+# distribution cert + a pre-made App Store profile, and uploads it to TestFlight
+# with the App Store Connect API key. No Expo/EAS, no local Mac.
 
 on:
   workflow_dispatch:
@@ -17,9 +15,10 @@ jobs:
     timeout-minutes: 90
     env:
       EXPO_TV: "1"
-      # Confirm this matches the scheme printed by the "List schemes" step.
       SCHEME: Streamyfin
       TEAM_ID: "5B86W2CWK3"
+      BUNDLE_ID: "com.pavelcastro.streamyfin"
+      PROFILE_NAME: "Streamyfin TV App Store"
       ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
       ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
 
@@ -33,8 +32,6 @@ jobs:
       - name: Install JS deps
         run: bun install --frozen-lockfile
 
-      # ios/ is gitignored, so generate the native project fresh. EXPO_TV=1
-      # makes prebuild target tvOS. --no-install skips its own pod step.
       - name: Prebuild native tvOS project
         run: bun x expo prebuild --platform ios --no-install
 
@@ -42,17 +39,10 @@ jobs:
         working-directory: ios
         run: pod install
 
-      # Prints the scheme and workspace names. If SCHEME above is wrong, read
-      # the real name here and fix it.
-      - name: List schemes
-        working-directory: ios
-        run: xcodebuild -list -workspace Streamyfin.xcworkspace
-
       - name: Write App Store Connect API key
         run: |
-          mkdir -p ~/private_keys ~/.appstoreconnect/private_keys
+          mkdir -p ~/private_keys
           echo "${{ secrets.ASC_API_KEY_P8 }}" | base64 --decode > ~/private_keys/AuthKey_${ASC_KEY_ID}.p8
-          cp ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 ~/.appstoreconnect/private_keys/
 
       - name: Import distribution certificate
         run: |
@@ -67,9 +57,12 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -s -k "" "$KEYCHAIN"
           rm cert.p12
 
-      # -allowProvisioningUpdates plus the API key lets Xcode register the App
-      # ID and build the distribution profile on the fly, so there is no
-      # profile to create by hand.
+      - name: Install provisioning profile
+        run: |
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "${{ secrets.PROVISIONING_PROFILE_B64 }}" | base64 --decode \
+            > ~/Library/MobileDevice/Provisioning\ Profiles/streamyfin.mobileprovision
+
       - name: Archive
         working-directory: ios
         run: |
@@ -79,10 +72,9 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=tvOS' \
             -archivePath "$RUNNER_TEMP/Streamyfin.xcarchive" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID" \
+            CODE_SIGN_STYLE=Manual \
+            CODE_SIGN_IDENTITY="Apple Distribution" \
+            PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
             DEVELOPMENT_TEAM="$TEAM_ID" \
             clean archive
 
@@ -94,17 +86,17 @@ jobs:
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
             <key>teamID</key><string>${TEAM_ID}</string>
+            <key>signingStyle</key><string>manual</string>
+            <key>signingCertificate</key><string>Apple Distribution</string>
+            <key>provisioningProfiles</key>
+            <dict><key>${BUNDLE_ID}</key><string>${PROFILE_NAME}</string></dict>
             <key>destination</key><string>export</string>
           </dict></plist>
           PLIST
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/Streamyfin.xcarchive" \
             -exportOptionsPlist "$RUNNER_TEMP/ExportOptions.plist" \
-            -exportPath "$RUNNER_TEMP/export" \
-            -allowProvisioningUpdates \
-            -authenticationKeyPath ~/private_keys/AuthKey_${ASC_KEY_ID}.p8 \
-            -authenticationKeyID "$ASC_KEY_ID" \
-            -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+            -exportPath "$RUNNER_TEMP/export"
 
       - name: Upload to TestFlight
         run: |
@@ -114,7 +106,6 @@ jobs:
             --apiKey "$ASC_KEY_ID" \
             --apiIssuer "$ASC_ISSUER_ID"
 
-      # Keep the build so you can inspect or re-upload without rebuilding.
       - name: Keep the IPA
         if: always()
         uses: actions/upload-artifact@v4
