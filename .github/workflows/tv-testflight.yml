@@ -46,6 +46,16 @@ jobs:
         working-directory: ios
         run: pod install
 
+      # App Store Connect rejects a re-used build number, so stamp each build
+      # with the run number.
+      - name: Set build number
+        working-directory: ios
+        run: |
+          BN="${{ github.run_number }}"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BN" Streamyfin/Info.plist \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BN" Streamyfin/Info.plist
+          echo "CFBundleVersion = $BN"
+
       - name: Write App Store Connect API key
         run: |
           mkdir -p ~/private_keys
