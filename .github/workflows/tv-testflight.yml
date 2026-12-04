@@ -52,9 +52,14 @@ jobs:
         working-directory: ios
         run: |
           BN="${{ github.run_number }}"
-          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BN" Streamyfin/Info.plist \
-            || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BN" Streamyfin/Info.plist
-          echo "CFBundleVersion = $BN"
+          PLIST="Streamyfin/Info.plist"
+          if [ ! -f "$PLIST" ]; then
+            PLIST="$(find . -maxdepth 3 -name Info.plist ! -path '*/Pods/*' ! -path '*.xcarchive*' | head -1)"
+          fi
+          echo "Using Info.plist: $PLIST"
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion $BN" "$PLIST" \
+            || /usr/libexec/PlistBuddy -c "Add :CFBundleVersion string $BN" "$PLIST"
+          echo "CFBundleVersion is now: $(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$PLIST")"
 
       - name: Write App Store Connect API key
         run: |
@@ -113,6 +118,7 @@ jobs:
             -configuration Release \
             -destination 'generic/platform=tvOS' \
             -archivePath "$RUNNER_TEMP/Streamyfin.xcarchive" \
+            CURRENT_PROJECT_VERSION="${{ github.run_number }}" \
             clean archive
 
       - name: Export IPA
