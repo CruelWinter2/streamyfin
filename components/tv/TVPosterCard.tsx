@@ -36,6 +36,8 @@ export interface TVPosterCardProps {
   showWatchedIndicator?: boolean;
   /** Show the show name - default: false */
   displayShowName?: boolean;
+  /** Section name prepended to the VoiceOver label, e.g. the row's title. */
+  labelPrefix?: string;
 
   // Focus props
   hasTVPreferredFocus?: boolean;
@@ -103,6 +105,7 @@ const TVPosterCardComponent: React.FC<TVPosterCardProps> = ({
   showProgress = true,
   showWatchedIndicator = true,
   displayShowName = false,
+  labelPrefix,
   hasTVPreferredFocus = false,
   disabled = false,
   focusableWhenDisabled = false,
@@ -539,12 +542,14 @@ const TVPosterCardComponent: React.FC<TVPosterCardProps> = ({
     );
   };
 
-  // Spoken name for VoiceOver: the title plus, for episodes, the show it
-  // belongs to. Built from item data so it needs no translation.
-  const accessibilityLabel =
+  // Spoken name for VoiceOver: the row name (when given) plus the title, and
+  // for episodes the show it belongs to. Built from item data, no translation.
+  const baseA11yLabel =
     item.Type === "Episode"
-      ? [item.SeriesName, item.Name].filter(Boolean).join(", ") || undefined
-      : (item.Name ?? undefined);
+      ? [item.SeriesName, item.Name].filter(Boolean).join(", ")
+      : (item.Name ?? "");
+  const accessibilityLabel =
+    [labelPrefix, baseA11yLabel].filter(Boolean).join(", ") || undefined;
 
   return (
     <View

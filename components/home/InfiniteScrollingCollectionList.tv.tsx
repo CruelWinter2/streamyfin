@@ -240,6 +240,7 @@ const InfiniteScrollingCollectionListComponent: React.FC<Props> = ({
             width={itemWidth}
             preferEpisodeImage={preferEpisodeImage}
             displayShowName={displayShowName}
+            labelPrefix={title ?? undefined}
           />
         </View>
       );

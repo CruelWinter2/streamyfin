@@ -96,8 +96,16 @@ const HeroCard: React.FC<HeroCardProps> = React.memo(
       onLongPress?.(item);
     }, [onLongPress, item]);
 
+    const accessibilityLabel =
+      item.Type === "Episode"
+        ? [item.SeriesName, item.Name].filter(Boolean).join(", ") || undefined
+        : (item.Name ?? undefined);
+
     return (
       <Pressable
+        accessible
+        accessibilityRole='button'
+        accessibilityLabel={accessibilityLabel}
         onPress={handlePress}
         onLongPress={handleLongPress}
         onFocus={handleFocus}
