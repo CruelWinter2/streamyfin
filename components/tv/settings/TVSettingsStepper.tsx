@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, Pressable, View } from "react-native";
+import { AccessibilityInfo, Animated, Pressable, View } from "react-native";
 import { Text } from "@/components/common/Text";
 import { useScaledTVTypography } from "@/constants/TVTypography";
 import { scaleSize } from "@/utils/scaleSize";
@@ -35,6 +35,17 @@ export const TVSettingsStepper: React.FC<TVSettingsStepperProps> = ({
   const plusAnim = useTVFocusAnimation({ scaleAmount: 1.1 });
 
   const displayValue = formatValue ? formatValue(value) : String(value);
+
+  // The +/- buttons hold focus while the value changes on a separate element,
+  // so VoiceOver never reads the new value. Announce it when it actually
+  // changes; the ref starts equal to the current value so mount stays silent.
+  const lastSpoken = useRef(displayValue);
+  useEffect(() => {
+    if (lastSpoken.current !== displayValue) {
+      lastSpoken.current = displayValue;
+      AccessibilityInfo.announceForAccessibility(`${label}, ${displayValue}`);
+    }
+  }, [displayValue, label]);
 
   return (
     <View

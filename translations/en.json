@@ -1249,6 +1249,8 @@
     "refresh": "Refresh",
     "decrease": "Decrease",
     "increase": "Increase",
+    "on": "On",
+    "off": "Off",
     "play_button": "Play button",
     "play_hint": "Tap to play the media",
     "cast_button": "Cast button",

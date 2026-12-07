@@ -1,6 +1,6 @@
 import React from "react";
 import { useTranslation } from "react-i18next";
-import { Animated, Pressable, View } from "react-native";
+import { AccessibilityInfo, Animated, Pressable, View } from "react-native";
 import { Text } from "@/components/common/Text";
 import { useScaledTVTypography } from "@/constants/TVTypography";
 import { scaleSize } from "@/utils/scaleSize";
@@ -42,7 +42,16 @@ export const TVSettingsToggle: React.FC<TVSettingsToggleProps> = ({
           : label
       }
       accessibilityState={{ checked: value, disabled: !!isDisabled }}
-      onPress={() => onToggle(!value)}
+      onPress={() => {
+        const next = !value;
+        onToggle(next);
+        // tvOS doesn't re-read a custom switch when its state flips under a
+        // stationary focus, the way the phone's native Switch does; without
+        // this a toggle is silent until you leave the row and come back.
+        AccessibilityInfo.announceForAccessibility(
+          next ? t("accessibility.on") : t("accessibility.off"),
+        );
+      }}
       onFocus={handleFocus}
       onBlur={handleBlur}
       disabled={isDisabled}
