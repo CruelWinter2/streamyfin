@@ -14,6 +14,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import {
+  AccessibilityInfo,
   Pressable,
   StyleSheet,
   TVFocusGuideView,
@@ -612,6 +613,7 @@ export const Controls: FC<Props> = ({
   );
   const continuousSeekRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const seekAccelerationRef = useRef(1);
+  const seekAnnounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const controlsInteractionRef = useRef<() => void>(() => {});
   const goToNextItemRef = useRef<(opts?: { isAutoPlay?: boolean }) => void>(
     () => {},
@@ -625,6 +627,25 @@ export const Controls: FC<Props> = ({
     const minutes = Math.floor((totalSeconds % 3600) / 60);
     const seconds = totalSeconds % 60;
     setSeekBubbleTime({ hours, minutes, seconds });
+
+    // VoiceOver can't see the seek bubble, so speak the position being seeked
+    // to, the same string the bubble shows. Only fires on a seek (never on
+    // playback ticks), debounced so a run of presses or a held seek settles on
+    // one final spoken position instead of a queue of them.
+    if (seekAnnounceRef.current) {
+      clearTimeout(seekAnnounceRef.current);
+    }
+    seekAnnounceRef.current = setTimeout(() => {
+      AccessibilityInfo.announceForAccessibility(formatTimeString(ms, "ms"));
+    }, 450);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (seekAnnounceRef.current) {
+        clearTimeout(seekAnnounceRef.current);
+      }
+    };
   }, []);
 
   // Show minimal seek bar (only progress bar, no buttons)
@@ -1701,6 +1722,7 @@ export const Controls: FC<Props> = ({
               max={max}
               cacheProgress={cacheProgress}
               chapterPositions={chapterPositions}
+              accessibilityLabel={t("accessibility.seek_bar")}
               onFocus={() => setIsProgressBarFocused(true)}
               onBlur={() => setIsProgressBarFocused(false)}
               refSetter={setProgressBarRef}
