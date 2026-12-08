@@ -487,14 +487,15 @@ struct TVControlsRow: View {
 			.accessibilityHidden(true)
 	}
 
-	// A Menu ignores an accessibilityLabel placed on the Menu itself; VoiceOver
-	// reads the label view instead. So label the glyph directly and leave it
-	// visible, which is the one spot the menu button's name actually comes from.
+	// A glass Menu reads the SF Symbol's own name and ignores an
+	// accessibilityLabel on either the Menu or a raw Image. A Label with
+	// iconOnly shows just the glyph but keeps its title as the VoiceOver name,
+	// which is Apple's documented way to label an icon-only control.
 	private func menuIcon(_ systemName: String, _ label: String) -> some View {
-		Image(systemName: systemName)
+		Label(label, systemImage: systemName)
+			.labelStyle(.iconOnly)
 			.font(.system(size: 22, weight: .semibold))
 			.frame(width: 34, height: 34)
-			.accessibilityLabel(label)
 	}
 
 	private func seekIconButton(_ prefix: String, _ seconds: Double, action: @escaping () -> Void) -> some View {
