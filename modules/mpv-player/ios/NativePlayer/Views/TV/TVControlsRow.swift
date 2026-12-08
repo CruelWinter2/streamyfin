@@ -87,7 +87,7 @@ struct TVControlsRow: View {
 	var body: some View {
 		HStack(spacing: 22) {
 			if viewModel.isSyncPlayActive || viewModel.metadata?.isEpisode == true {
-				iconButton("backward.end.fill", label: viewModel.str("previousEpisode", "Previous episode")) {
+				iconButton("backward.end.fill") {
 					if canStepPrevious { viewModel.playPreviousEpisode() }
 				}
 					.opacity(canStepPrevious ? 1 : 0.4)
@@ -100,21 +100,17 @@ struct TVControlsRow: View {
 			.focused($focusedControl, equals: .skipBack)
 			.tvFocusGated(focusGate, TVControl.skipBack)
 			if !viewModel.chapters.isEmpty {
-				iconButton("backward.fill", label: viewModel.str("previousChapter", "Previous chapter")) { viewModel.goToPreviousChapter() }
+				iconButton("backward.fill") { viewModel.goToPreviousChapter() }
 					.focused($focusedControl, equals: .previousChapter)
 					.tvFocusGated(focusGate, TVControl.previousChapter)
 			}
-			iconButton(
-				viewModel.isPlaying ? "pause.fill" : "play.fill",
-				label: viewModel.isPlaying
-					? viewModel.str("pause", "Pause") : viewModel.str("play", "Play")
-			) {
+			iconButton(viewModel.isPlaying ? "pause.fill" : "play.fill") {
 				viewModel.togglePlayPause()
 			}
 			.focused($focusedControl, equals: .playPause)
 			.tvFocusGated(focusGate, TVControl.playPause)
 			if !viewModel.chapters.isEmpty {
-				iconButton("forward.fill", label: viewModel.str("nextChapter", "Next chapter")) { viewModel.goToNextChapter() }
+				iconButton("forward.fill") { viewModel.goToNextChapter() }
 					.focused($focusedControl, equals: .nextChapter)
 					.tvFocusGated(focusGate, TVControl.nextChapter)
 			}
@@ -124,7 +120,7 @@ struct TVControlsRow: View {
 			.focused($focusedControl, equals: .skipForward)
 			.tvFocusGated(focusGate, TVControl.skipForward)
 			if viewModel.isSyncPlayActive || viewModel.metadata?.isEpisode == true {
-				iconButton("forward.end.fill", label: viewModel.str("nextEpisode", "Next episode")) {
+				iconButton("forward.end.fill") {
 					if canStepNext { viewModel.playNextEpisode() }
 				}
 					.opacity(canStepNext ? 1 : 0.4)
@@ -137,11 +133,7 @@ struct TVControlsRow: View {
 			// volume belongs to the display or the receiver over CEC, so the
 			// app never sees it — this mutes mpv itself, which is also what
 			// drives the automatic subtitles.
-			iconButton(
-				viewModel.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
-				label: viewModel.isMuted
-					? viewModel.str("unmute", "Unmute") : viewModel.str("mute", "Mute")
-			) {
+			iconButton(viewModel.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") {
 				viewModel.toggleMute()
 			}
 			.focused($focusedControl, equals: .mute)
@@ -168,15 +160,14 @@ struct TVControlsRow: View {
 			Spacer(minLength: 12)
 
 			if viewModel.isSyncPlayActive {
-				iconButton("person.2.fill", label: viewModel.syncStr("queue", "Queue")) {
-					viewModel.openSyncPlayQueue()
-				}
+				iconButton("person.2.fill") { viewModel.openSyncPlayQueue() }
+					.accessibilityLabel(viewModel.syncStr("queue", "Queue"))
 					.accessibilityIdentifier("syncplay-open-queue")
 					.focused($focusedControl, equals: .syncPlay)
 					.tvFocusGated(focusGate, TVControl.syncPlay)
 			}
 			if !viewModel.isSyncPlayActive && !viewModel.episodeList.isEmpty {
-				iconButton("rectangle.stack.badge.play", label: viewModel.str("episodes", "Episodes")) {
+				iconButton("rectangle.stack.badge.play") {
 					viewModel.showEpisodeList = true
 				}
 				.focused($focusedControl, equals: .episodes)
@@ -261,7 +252,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			menuIcon("speedometer", viewModel.str("quality", "Quality"))
+			icon("speedometer")
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -310,7 +301,7 @@ struct TVControlsRow: View {
 				viewModel.toggleMonoAudio()
 			}
 		} label: {
-			menuIcon("speaker.wave.2.fill", viewModel.str("audio", "Audio"))
+			icon("speaker.wave.2.fill")
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -361,7 +352,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			menuIcon("captions.bubble.fill", viewModel.str("subtitles", "Subtitles"))
+			icon("captions.bubble.fill")
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -381,7 +372,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			menuIcon("timer", viewModel.str("speed", "Speed"))
+			icon("timer")
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -407,7 +398,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			menuIcon("bookmark", viewModel.str("chapters", "Chapters"))
+			icon("bookmark")
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -431,13 +422,12 @@ struct TVControlsRow: View {
 				viewModel.showTechnicalInfo.toggle()
 			}
 		} label: {
-			menuIcon("ellipsis", viewModel.str("more", "More"))
+			icon("ellipsis")
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
 		.buttonBorderShape(.circle)
 		.simultaneousGesture(TapGesture().onEnded { viewModel.menuInteractionStarted() })
-		.accessibilityLabel(viewModel.str("more", "More"))
 	}
 
 	private func offsetLabel(_ offset: Double) -> String {
@@ -469,31 +459,16 @@ struct TVControlsRow: View {
 
 	// MARK: - Transport icon buttons
 
-	private func iconButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
+	private func iconButton(_ systemName: String, action: @escaping () -> Void) -> some View {
 		Button(action: action) {
 			icon(systemName)
 		}
 		.buttonStyle(.glass)
 		.buttonBorderShape(.circle)
-		.accessibilityLabel(label)
 	}
 
-	// Inside a Button the button's own accessibilityLabel wins, so hide the
-	// glyph to stop VoiceOver reading the SF Symbol name ("speedometer") over it.
 	private func icon(_ systemName: String) -> some View {
 		Image(systemName: systemName)
-			.font(.system(size: 22, weight: .semibold))
-			.frame(width: 34, height: 34)
-			.accessibilityHidden(true)
-	}
-
-	// A glass Menu reads the SF Symbol's own name and ignores an
-	// accessibilityLabel on either the Menu or a raw Image. A Label with
-	// iconOnly shows just the glyph but keeps its title as the VoiceOver name,
-	// which is Apple's documented way to label an icon-only control.
-	private func menuIcon(_ systemName: String, _ label: String) -> some View {
-		Label(label, systemImage: systemName)
-			.labelStyle(.iconOnly)
 			.font(.system(size: 22, weight: .semibold))
 			.frame(width: 34, height: 34)
 	}
