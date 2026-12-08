@@ -501,7 +501,7 @@ export const TVSeriesPage: React.FC<TVSeriesPageProps> = ({
                   onPress={handleOpenSeasonModal}
                   disabled={isSeasonModalVisible}
                   variant='glass'
-                  accessibilityLabel={selectedSeasonName}
+                  accessibilityLabel={selectedSeasonName ?? undefined}
                 >
                   <Text
                     numberOfLines={1}

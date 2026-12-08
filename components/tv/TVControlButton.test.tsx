@@ -1,6 +1,10 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
 import { TVControlButton } from "./TVControlButton";
 
+jest.mock("@/providers/InactivityProvider", () => ({
+  useInactivity: () => ({ resetInactivityTimer: jest.fn() }),
+}));
+
 // An icon-only button with no label reads its raw glyph name to VoiceOver
 // ("speedometer", "volume-high"); each one has to carry a spoken label.
 test("names the icon button for VoiceOver", async () => {

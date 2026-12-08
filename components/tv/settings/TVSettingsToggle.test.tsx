@@ -2,6 +2,10 @@ import { fireEvent, render, screen } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { TVSettingsToggle } from "./TVSettingsToggle";
 
+jest.mock("@/providers/InactivityProvider", () => ({
+  useInactivity: () => ({ resetInactivityTimer: jest.fn() }),
+}));
+
 describe("TVSettingsToggle", () => {
   let announce: jest.SpyInstance;
   beforeEach(() => {

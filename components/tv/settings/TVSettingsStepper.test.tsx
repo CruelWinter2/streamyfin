@@ -1,6 +1,10 @@
-import { render } from "@testing-library/react-native";
+import { render, waitFor } from "@testing-library/react-native";
 import { AccessibilityInfo } from "react-native";
 import { TVSettingsStepper } from "./TVSettingsStepper";
+
+jest.mock("@/providers/InactivityProvider", () => ({
+  useInactivity: () => ({ resetInactivityTimer: jest.fn() }),
+}));
 
 describe("TVSettingsStepper", () => {
   let announce: jest.SpyInstance;
@@ -35,6 +39,9 @@ describe("TVSettingsStepper", () => {
 
     view.rerender(stepper(6));
 
-    expect(announce).toHaveBeenCalledWith("Buffer, 6 seconds");
+    // The announce fires from an effect, so wait for it to flush.
+    await waitFor(() =>
+      expect(announce).toHaveBeenCalledWith("Buffer, 6 seconds"),
+    );
   });
 });

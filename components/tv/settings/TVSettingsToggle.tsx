@@ -45,9 +45,9 @@ export const TVSettingsToggle: React.FC<TVSettingsToggleProps> = ({
       onPress={() => {
         const next = !value;
         onToggle(next);
-        // tvOS doesn't re-read a custom switch when its state flips under a
-        // stationary focus, the way the phone's native Switch does; without
-        // this a toggle is silent until you leave the row and come back.
+        // tvOS doesn't re-read a custom switch when its state flips while
+        // focus stays on it, so without this the toggle is silent until you
+        // leave the row and come back.
         AccessibilityInfo.announceForAccessibility(
           next ? t("accessibility.on") : t("accessibility.off"),
         );

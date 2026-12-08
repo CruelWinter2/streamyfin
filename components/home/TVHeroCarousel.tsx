@@ -1,7 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
 import type { BaseItemDto } from "@jellyfin/sdk/lib/generated-client/models";
-import { useTranslation } from "react-i18next";
-import { episodeSubtitle as formatEpisodeSubtitle } from "@/utils/episodeLabel";
 import { LinearGradient } from "expo-linear-gradient";
 import { useAtomValue } from "jotai";
 import React, {
@@ -11,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 import {
   Animated,
   Easing,
@@ -32,6 +31,7 @@ import {
 import { useScaledTVTypography } from "@/constants/TVTypography";
 import useRouter from "@/hooks/useAppRouter";
 import { apiAtom } from "@/providers/JellyfinProvider";
+import { episodeSubtitle as formatEpisodeSubtitle } from "@/utils/episodeLabel";
 import { getItemImageUrl } from "@/utils/jellyfin/image/getItemImageUrl";
 import { scaleSize } from "@/utils/scaleSize";
 import { runtimeTicksToMinutes } from "@/utils/time";

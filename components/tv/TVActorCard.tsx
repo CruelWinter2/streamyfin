@@ -35,7 +35,9 @@ export const TVActorCard = React.forwardRef<ViewInstance, TVActorCardProps>(
         ref={ref}
         accessible
         accessibilityRole='button'
-        accessibilityLabel={[person.Name, person.Role].filter(Boolean).join(", ")}
+        accessibilityLabel={[person.Name, person.Role]
+          .filter(Boolean)
+          .join(", ")}
         onPress={onPress}
         onFocus={handleFocus}
         onBlur={handleBlur}

@@ -37,7 +37,11 @@ export const TVSubtitleResultCard = React.forwardRef<
       ref={ref}
       accessible
       accessibilityRole='button'
-      accessibilityLabel={[result.providerName, result.name, result.format?.toUpperCase()]
+      accessibilityLabel={[
+        result.providerName,
+        result.name,
+        result.format?.toUpperCase(),
+      ]
         .filter(Boolean)
         .join(", ")}
       accessibilityState={{ disabled: !!isDownloading }}
