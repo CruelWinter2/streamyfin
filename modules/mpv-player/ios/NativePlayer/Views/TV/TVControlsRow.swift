@@ -87,7 +87,7 @@ struct TVControlsRow: View {
 	var body: some View {
 		HStack(spacing: 22) {
 			if viewModel.isSyncPlayActive || viewModel.metadata?.isEpisode == true {
-				iconButton("backward.end.fill") {
+				iconButton("backward.end.fill", label: viewModel.str("previousEpisode", "Previous episode")) {
 					if canStepPrevious { viewModel.playPreviousEpisode() }
 				}
 					.opacity(canStepPrevious ? 1 : 0.4)
@@ -100,17 +100,21 @@ struct TVControlsRow: View {
 			.focused($focusedControl, equals: .skipBack)
 			.tvFocusGated(focusGate, TVControl.skipBack)
 			if !viewModel.chapters.isEmpty {
-				iconButton("backward.fill") { viewModel.goToPreviousChapter() }
+				iconButton("backward.fill", label: viewModel.str("previousChapter", "Previous chapter")) { viewModel.goToPreviousChapter() }
 					.focused($focusedControl, equals: .previousChapter)
 					.tvFocusGated(focusGate, TVControl.previousChapter)
 			}
-			iconButton(viewModel.isPlaying ? "pause.fill" : "play.fill") {
+			iconButton(
+				viewModel.isPlaying ? "pause.fill" : "play.fill",
+				label: viewModel.isPlaying
+					? viewModel.str("pause", "Pause") : viewModel.str("play", "Play")
+			) {
 				viewModel.togglePlayPause()
 			}
 			.focused($focusedControl, equals: .playPause)
 			.tvFocusGated(focusGate, TVControl.playPause)
 			if !viewModel.chapters.isEmpty {
-				iconButton("forward.fill") { viewModel.goToNextChapter() }
+				iconButton("forward.fill", label: viewModel.str("nextChapter", "Next chapter")) { viewModel.goToNextChapter() }
 					.focused($focusedControl, equals: .nextChapter)
 					.tvFocusGated(focusGate, TVControl.nextChapter)
 			}
@@ -120,7 +124,7 @@ struct TVControlsRow: View {
 			.focused($focusedControl, equals: .skipForward)
 			.tvFocusGated(focusGate, TVControl.skipForward)
 			if viewModel.isSyncPlayActive || viewModel.metadata?.isEpisode == true {
-				iconButton("forward.end.fill") {
+				iconButton("forward.end.fill", label: viewModel.str("nextEpisode", "Next episode")) {
 					if canStepNext { viewModel.playNextEpisode() }
 				}
 					.opacity(canStepNext ? 1 : 0.4)
@@ -133,7 +137,11 @@ struct TVControlsRow: View {
 			// volume belongs to the display or the receiver over CEC, so the
 			// app never sees it — this mutes mpv itself, which is also what
 			// drives the automatic subtitles.
-			iconButton(viewModel.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") {
+			iconButton(
+				viewModel.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill",
+				label: viewModel.isMuted
+					? viewModel.str("unmute", "Unmute") : viewModel.str("mute", "Mute")
+			) {
 				viewModel.toggleMute()
 			}
 			.focused($focusedControl, equals: .mute)
@@ -160,14 +168,15 @@ struct TVControlsRow: View {
 			Spacer(minLength: 12)
 
 			if viewModel.isSyncPlayActive {
-				iconButton("person.2.fill") { viewModel.openSyncPlayQueue() }
-					.accessibilityLabel(viewModel.syncStr("queue", "Queue"))
+				iconButton("person.2.fill", label: viewModel.syncStr("queue", "Queue")) {
+					viewModel.openSyncPlayQueue()
+				}
 					.accessibilityIdentifier("syncplay-open-queue")
 					.focused($focusedControl, equals: .syncPlay)
 					.tvFocusGated(focusGate, TVControl.syncPlay)
 			}
 			if !viewModel.isSyncPlayActive && !viewModel.episodeList.isEmpty {
-				iconButton("rectangle.stack.badge.play") {
+				iconButton("rectangle.stack.badge.play", label: viewModel.str("episodes", "Episodes")) {
 					viewModel.showEpisodeList = true
 				}
 				.focused($focusedControl, equals: .episodes)
@@ -428,6 +437,7 @@ struct TVControlsRow: View {
 		.buttonStyle(.glass)
 		.buttonBorderShape(.circle)
 		.simultaneousGesture(TapGesture().onEnded { viewModel.menuInteractionStarted() })
+		.accessibilityLabel(viewModel.str("more", "More"))
 	}
 
 	private func offsetLabel(_ offset: Double) -> String {
@@ -459,18 +469,23 @@ struct TVControlsRow: View {
 
 	// MARK: - Transport icon buttons
 
-	private func iconButton(_ systemName: String, action: @escaping () -> Void) -> some View {
+	private func iconButton(_ systemName: String, label: String, action: @escaping () -> Void) -> some View {
 		Button(action: action) {
 			icon(systemName)
 		}
 		.buttonStyle(.glass)
 		.buttonBorderShape(.circle)
+		.accessibilityLabel(label)
 	}
 
+	// The glyph is decorative: VoiceOver otherwise reads the SF Symbol's own
+	// name ("speedometer", "captions bubble") and drowns out the button's or
+	// menu's label, so hide it and let the container carry the spoken name.
 	private func icon(_ systemName: String) -> some View {
 		Image(systemName: systemName)
 			.font(.system(size: 22, weight: .semibold))
 			.frame(width: 34, height: 34)
+			.accessibilityHidden(true)
 	}
 
 	private func seekIconButton(_ prefix: String, _ seconds: Double, action: @escaping () -> Void) -> some View {
