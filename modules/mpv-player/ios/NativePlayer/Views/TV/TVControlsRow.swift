@@ -261,7 +261,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			icon("speedometer")
+			menuIcon("speedometer", viewModel.str("quality", "Quality"))
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -310,7 +310,7 @@ struct TVControlsRow: View {
 				viewModel.toggleMonoAudio()
 			}
 		} label: {
-			icon("speaker.wave.2.fill")
+			menuIcon("speaker.wave.2.fill", viewModel.str("audio", "Audio"))
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -361,7 +361,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			icon("captions.bubble.fill")
+			menuIcon("captions.bubble.fill", viewModel.str("subtitles", "Subtitles"))
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -381,7 +381,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			icon("timer")
+			menuIcon("timer", viewModel.str("speed", "Speed"))
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -407,7 +407,7 @@ struct TVControlsRow: View {
 				}
 			}
 		} label: {
-			icon("bookmark")
+			menuIcon("bookmark", viewModel.str("chapters", "Chapters"))
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -431,7 +431,7 @@ struct TVControlsRow: View {
 				viewModel.showTechnicalInfo.toggle()
 			}
 		} label: {
-			icon("ellipsis")
+			menuIcon("ellipsis", viewModel.str("more", "More"))
 		}
 		.menuOrder(.fixed)
 		.buttonStyle(.glass)
@@ -478,14 +478,23 @@ struct TVControlsRow: View {
 		.accessibilityLabel(label)
 	}
 
-	// The glyph is decorative: VoiceOver otherwise reads the SF Symbol's own
-	// name ("speedometer", "captions bubble") and drowns out the button's or
-	// menu's label, so hide it and let the container carry the spoken name.
+	// Inside a Button the button's own accessibilityLabel wins, so hide the
+	// glyph to stop VoiceOver reading the SF Symbol name ("speedometer") over it.
 	private func icon(_ systemName: String) -> some View {
 		Image(systemName: systemName)
 			.font(.system(size: 22, weight: .semibold))
 			.frame(width: 34, height: 34)
 			.accessibilityHidden(true)
+	}
+
+	// A Menu ignores an accessibilityLabel placed on the Menu itself; VoiceOver
+	// reads the label view instead. So label the glyph directly and leave it
+	// visible, which is the one spot the menu button's name actually comes from.
+	private func menuIcon(_ systemName: String, _ label: String) -> some View {
+		Image(systemName: systemName)
+			.font(.system(size: 22, weight: .semibold))
+			.frame(width: 34, height: 34)
+			.accessibilityLabel(label)
 	}
 
 	private func seekIconButton(_ prefix: String, _ seconds: Double, action: @escaping () -> Void) -> some View {
